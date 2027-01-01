@@ -4,17 +4,18 @@ These rules run after the user sends the `/goal` line. The run folder is the fol
 that holds this `rules.md`. Read `progress.json` in it before each step, and update it
 with the Write tool after each step.
 
-The goal is the sign-off for every commit, push and merge in this run. It overrides a
-CLAUDE.md rule to pause for review before committing, and every sign-off or review pause
-in the plans or in the skills they name: do their commit steps without waiting. For
-each `review-pr` triage, take the recommended triage without waiting.
+The goal is the sign-off for every commit, push and merge in this run. It overrides
+every sign-off or review pause in CLAUDE.md, in the plans or in the skills they name: do
+their commit steps without waiting. For each `review-pr` triage, take the recommended
+triage without waiting.
 
 ## Shell rules
 
 - The session's own repo: one plain command per call, absolute paths, no `cd`, no
   `$(...)`, no heredocs. A worktree session refuses anything more complex.
-- Another repo: start each command with `cd <repo> && `. This also goes for the
-  commands that skills such as `review-pr` run, and for builds and tests.
+- Another repo, or a worktree that this run created: start each command with
+  `cd <path> && `. This also goes for the commands that skills such as `review-pr` run,
+  and for builds and tests.
 - Write files with the Write tool, not the shell.
 
 ## Each plan
@@ -23,6 +24,20 @@ Read the plan from `<run>/plans/`, not from the repo. One PR per plan, unless th
 splits the work. Follow the PR size rule of the repo and the user (CLAUDE.md); with none,
 aim for about 600 changed lines per PR. Split a bigger plan into PRs that each leave the
 code working.
+
+Work in a task worktree, never in a main checkout. Before the first PR in a repo:
+
+1. If `worktrees` in `progress.json` has an entry for the repo (a resume), use it.
+2. Otherwise run `git -C <repo> rev-parse --git-dir --git-common-dir`. Two different paths:
+   `<repo>` is already a worktree, so use it as it is.
+3. Otherwise create a worktree the way CLAUDE.md says. With no such rule:
+   `git -C <repo> worktree add --detach <run>/worktrees/<repo-name> origin/<base>`.
+   Add it to `worktrees`: `"<repo>": {"path": "<path>", "branch": "<its branch or null>"}`.
+4. Copy the gitignored config that the build needs (`.env`, `local.properties`,
+   `google-services.json`, ...) from the main checkout. Do not print it. Install the
+   dependencies.
+
+From then on, `<repo>` in every step means the worktree path.
 
 For each PR, in plan order:
 
@@ -45,7 +60,7 @@ For each PR, in plan order:
 7. Update `progress.json`. Print the status block (see "Status block" in this file).
 
 All commands in these steps follow the shell rules: a plain command in the session's own
-repo, `cd <repo> && ` in front for another repo.
+repo, `cd <path> && ` in front for another repo or a worktree that this run created.
 
 A plan is `done` when all its PRs are merged and none are left to make.
 
@@ -65,7 +80,7 @@ Once all PRs of a part are merged:
   `VERIFIED` and `PARTLY VERIFIED` count as done. `FAILED`, or not live after its wait:
   see "When stuck".
 - **App:** `git fetch origin`, then `git switch --detach origin/<base>`. Build the APK
-  in the repo. Post its path and a phone
+  in the repo and copy it to the run folder. Post the path of the copy and a phone
   checklist: one line per behavior from the App PRs, with steps and expected result.
 
 ## When stuck
@@ -99,5 +114,7 @@ first plan that is not `done`.
 
 ## Finish
 
-1. Send a `PushNotification`: `autoship done`.
-2. Post the final report (see "Final report" in this file).
+1. Remove each worktree in `worktrees`, then the branch created with it. Never use
+   `--force`: if removal is refused, leave the worktree and name it in the final report.
+2. Send a `PushNotification`: `autoship done`.
+3. Post the final report (see "Final report" in this file).

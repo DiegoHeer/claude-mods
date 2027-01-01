@@ -101,6 +101,7 @@ Never overwrite a run folder. If the folder exists, read its `progress.json`:
          "prs": []
        }
      ],
+     "worktrees": {},
      "verify": { "api": "pending", "web": "pending" },
      "apk": null
    }

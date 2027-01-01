@@ -10,34 +10,34 @@ necessary; shorten what stays to one line focused on WHY, not WHAT.
 
 ## Target
 
-- **No argument** â†’ the comments in code changed this session. Get the
+- **No argument** → the comments in code changed this session. Get the
   set from `git diff` against the session's starting point; fall back
   to unstaged/uncommitted changes (`git diff HEAD`).
-- **A path argument** (`/decomment src/foo.ts`) â†’ comments in that
+- **A path argument** (`/decomment src/foo.ts`) → comments in that
   file or directory.
 
-## The test â€” apply to every comment
+## The test — apply to every comment
 
 **Delete it** when it:
 - narrates the next line or restates a name (`// loop over items`, `// set the flag`)
 - states the obvious from the code itself
 - is commented-out code, or a TODO with no owner or context
 
-**Keep it â€” then shorten to one line** when it:
+**Keep it — then shorten to one line** when it:
 - explains WHY a non-obvious choice was made
 - warns of a consequence that isn't visible locally
 - cites an external constraint (a spec, a bug number, an API quirk)
 - flags a deliberate simplification or known ceiling
 
-A kept comment that spans several lines and only needed one â†’ rewrite
+A kept comment that spans several lines and only needed one → rewrite
 it to that one line. WHY, not WHAT.
 
-When genuinely unsure whether a comment is load-bearing â†’ keep it. The
+When genuinely unsure whether a comment is load-bearing → keep it. The
 bias is toward cutting noise, never toward stripping intent.
 
 ## Leave alone
 
-Structured API documentation â€” docstrings, JSDoc/TSDoc, `///` / `//!`
+Structured API documentation — docstrings, JSDoc/TSDoc, `///` / `//!`
 doc comments. Touch these only when they purely restate the signature.
 
 ## Do it
