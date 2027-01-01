@@ -13,6 +13,7 @@ In a Claude Code session:
 /plugin install check-docs@claude-mods
 /plugin install skills@claude-mods
 /plugin install statusline@claude-mods
+/plugin install global-rules@claude-mods
 ```
 
 Update later with `/plugin marketplace update claude-mods`.
@@ -119,6 +120,23 @@ back your own saved files and deletes the rest. cship and starship stay in `~/.l
 
 ```
 bun test statusline
+```
+
+### global-rules
+
+`/global-rules:install` copies my global `CLAUDE.md` to `~/.claude/CLAUDE.md`. If a different
+file is already there, it shows the diff and asks before replacing it. The old file is saved as
+`~/.claude/CLAUDE.md.global-rules-backup`; a later replace overwrites that backup.
+
+The main copy is `global-rules/files/global.md`. To change the rules, edit it and push. Then, on
+each machine, run `/plugin marketplace update claude-mods` and `/global-rules:install` again.
+Edits made directly in `~/.claude/CLAUDE.md` do not come back to this repo.
+
+Its workflow rules use `review-pr`, `handle-pr-comments`, `post-review-comments`,
+`verify-deploy` and `autoship`; install those with `/skills:install`.
+
+```
+bun test global-rules
 ```
 
 ## Develop

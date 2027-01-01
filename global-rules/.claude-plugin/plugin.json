@@ -1,0 +1,6 @@
+{
+  "name": "global-rules",
+  "version": "0.1.0",
+  "description": "Installs Diego's global CLAUDE.md into ~/.claude",
+  "author": { "name": "Diego Heer" }
+}
