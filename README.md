@@ -129,11 +129,21 @@ file is already there, it shows the diff and asks before replacing it. The old f
 `~/.claude/CLAUDE.md.global-rules-backup`; a later replace overwrites that backup.
 
 The main copy is `global-rules/files/global.md`. To change the rules, edit it and push. Then, on
-each machine, run `/plugin marketplace update claude-mods` and `/global-rules:install` again.
+each machine, run this in a shell and run `/global-rules:install` in a new session:
+
+```
+claude plugin marketplace update claude-mods
+claude plugin update global-rules@claude-mods
+```
+
+`plugin.json` has no `version` on purpose: with a fixed one, pushed rules don't reach machines
+that already have the plugin.
+
 Edits made directly in `~/.claude/CLAUDE.md` do not come back to this repo.
 
 Its workflow rules use `review-pr`, `handle-pr-comments`, `post-review-comments`,
-`verify-deploy` and `autoship`; install those with `/skills:install`.
+`verify-deploy` and `autoship`; install those with `/skills:install`. Inside Orca they also use
+`orca-cli`, which is not in this library.
 
 ```
 bun test global-rules
