@@ -24,6 +24,11 @@ splits the work. Follow the PR size rule of the repo and the user (CLAUDE.md); w
 aim for about 600 changed lines per PR. Split a bigger plan into PRs that each leave the
 code working.
 
+Before the first PR in a repo, make sure that you work in a task worktree. If `<repo>` is
+the main checkout, create a worktree as CLAUDE.md says. Save its path as `worktree` in
+`progress.json`, and use that path as `<repo>` in every step. Remove it when all PRs in
+that repo are merged and the end steps are done.
+
 For each PR, in plan order:
 
 1. `git fetch origin`. If the branch is already in `progress.json` (a resume), switch
