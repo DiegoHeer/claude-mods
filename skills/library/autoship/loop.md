@@ -4,10 +4,10 @@ These rules run after the user sends the `/goal` line. The run folder is the fol
 that holds this `rules.md`. Read `progress.json` in it before each step, and update it
 with the Write tool after each step.
 
-The goal is the sign-off for every commit, push and merge in this run. It overrides a
-CLAUDE.md rule to pause for review before committing, and every sign-off or review pause
-in the plans or in the skills they name: do their commit steps without waiting. For
-each `review-pr` triage, take the recommended triage without waiting.
+The goal is the sign-off for every commit, push and merge in this run. It overrides
+every sign-off or review pause in the plans or in the skills they name: do their commit
+steps without waiting. For each `review-pr` triage, take the recommended triage without
+waiting.
 
 ## Shell rules
 
