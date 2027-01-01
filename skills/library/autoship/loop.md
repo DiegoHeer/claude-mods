@@ -5,9 +5,9 @@ that holds this `rules.md`. Read `progress.json` in it before each step, and upd
 with the Write tool after each step.
 
 The goal is the sign-off for every commit, push and merge in this run. It overrides
-every sign-off or review pause in the plans or in the skills they name: do their commit
-steps without waiting. For each `review-pr` triage, take the recommended triage without
-waiting.
+every sign-off or review pause in CLAUDE.md, in the plans or in the skills they name: do
+their commit steps without waiting. For each `review-pr` triage, take the recommended
+triage without waiting.
 
 ## Shell rules
 

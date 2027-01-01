@@ -12,7 +12,8 @@ reviews and posts inline comments, then this session triages every PR comment, f
 commits, pushes and replies.
 
 There is one stop: the triage approval. After it, this flow commits and pushes without
-a second pause, on purpose. The triage approval is the sign-off.
+a second pause, on purpose. The triage approval is the sign-off, also
+for any review pause before a commit that CLAUDE.md asks for.
 
 ## Workflow
 
