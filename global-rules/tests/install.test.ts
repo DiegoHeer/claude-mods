@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -22,8 +22,12 @@ function homeWith(content: string): string {
 }
 
 function run(home: string, ...args: string[]) {
+  return runWith({}, home, ...args)
+}
+
+function runWith(env: Record<string, string>, home: string, ...args: string[]) {
   const result = Bun.spawnSync(['bash', join(PLUGIN, 'scripts/install.sh'), ...args], {
-    env: { HOME: home, PATH: process.env.PATH },
+    env: { HOME: home, PATH: process.env.PATH, ...env },
   })
   return { code: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() }
 }
@@ -105,6 +109,64 @@ describe('install', () => {
     const { code, stderr } = run(home, '--nope')
     expect(code).toBe(1)
     expect(stderr).toContain('Unknown option: --nope')
+    expect(existsSync(target(home))).toBe(false)
+  })
+
+  test('keeps the current file whole when writing the new one fails', () => {
+    const home = homeWith(OLD)
+    const stubs = makeHome('global-rules-stubs-')
+    // Fails halfway through the copy of the bundled file, like a full disk.
+    const stub = '#!/bin/bash\nfor last; do :; done\n[[ "$*" == *global.md* ]] && { echo partial >"$last"; exit 1; }\nPATH=/usr/bin:/bin exec cp "$@"\n'
+    writeFileSync(join(stubs, 'cp'), stub, { mode: 0o755 })
+    expect(runWith({ PATH: `${stubs}:${process.env.PATH}` }, home, '--replace').code).toBe(1)
+    expect(readFileSync(target(home), 'utf8')).toBe(OLD)
+    expect(readdirSync(join(home, '.claude')).sort()).toEqual(['CLAUDE.md', 'CLAUDE.md.global-rules-backup'])
+  })
+
+  test('does not write the backup through a symlink', () => {
+    const home = homeWith(OLD)
+    const other = join(home, 'other.md')
+    writeFileSync(other, 'unrelated\n')
+    symlinkSync(other, backup(home))
+    expect(run(home, '--replace').code).toBe(0)
+    expect(readFileSync(other, 'utf8')).toBe('unrelated\n')
+    expect(lstatSync(backup(home)).isFile()).toBe(true)
+    expect(readFileSync(backup(home), 'utf8')).toBe(OLD)
+  })
+
+  test('fails instead of asking when the diff cannot be made', () => {
+    const home = homeWith(OLD)
+    const stubs = makeHome('global-rules-stubs-')
+    writeFileSync(join(stubs, 'diff'), '#!/bin/bash\nexit 2\n', { mode: 0o755 })
+    const { code, stderr } = runWith({ PATH: `${stubs}:${process.env.PATH}` }, home)
+    expect(code).toBe(1)
+    expect(stderr).toContain('Could not compare')
+  })
+
+  test('explains a dangling symlink', () => {
+    const home = makeHome()
+    mkdirSync(join(home, '.claude'))
+    symlinkSync(join(home, 'gone.md'), target(home))
+    const { code, stderr } = run(home)
+    expect(code).toBe(1)
+    expect(stderr).toContain('is not a regular file')
+  })
+
+  test('explains a folder in place of the file', () => {
+    const home = makeHome()
+    mkdirSync(target(home), { recursive: true })
+    const { code, stderr } = run(home)
+    expect(code).toBe(1)
+    expect(stderr).toContain('is not a regular file')
+  })
+
+  test('installs into CLAUDE_CONFIG_DIR when it is set', () => {
+    const home = makeHome()
+    const config = join(home, 'custom')
+    const { code, stdout } = runWith({ CLAUDE_CONFIG_DIR: config }, home)
+    expect(code).toBe(0)
+    expect(stdout).toContain(join(config, 'CLAUDE.md'))
+    expect(readFileSync(join(config, 'CLAUDE.md'), 'utf8')).toBe(OURS)
     expect(existsSync(target(home))).toBe(false)
   })
 })
