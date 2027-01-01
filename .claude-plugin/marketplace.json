@@ -24,6 +24,11 @@
       "name": "statusline",
       "source": "./statusline",
       "description": "/statusline:install sets up Diego's cship statusline; /statusline:uninstall removes it"
+    },
+    {
+      "name": "global-rules",
+      "source": "./global-rules",
+      "description": "/global-rules:install puts Diego's global CLAUDE.md into ~/.claude"
     }
   ]
 }
